@@ -3,6 +3,7 @@
 #include "Types.hpp"
 
 #include <cstddef>
+#include <iosfwd>
 #include <string>
 
 class ConsoleUI
@@ -25,6 +26,11 @@ public:
     ) const;
 
 private:
+    void drawFaultMenu(
+        std::ostream& output,
+        unsigned int animationFrame
+    ) const;
+
     static const char* motionModeText(MotionMode mode);
     static const char* sensorStatusText(SensorStatus status);
     static const char* ecuStatusText(EcuStatus status);
@@ -38,4 +44,9 @@ private:
     );
 
     static std::string indentation(int width);
+    
+    static std::string centeredText(
+    const std::string& text,
+    std::size_t width
+);
 };

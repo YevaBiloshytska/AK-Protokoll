@@ -89,6 +89,8 @@ struct EcuResult
     double decodedWheelRpm{0.0};
     bool frameValid{false};
     bool hasValidMeasurement{false};
+    bool frameReceived{false};
+    bool sensorPresent{false};
     std::uint8_t frameCounter{0};
     SensorStatus sensorStatus{SensorStatus::Ok};
     EcuStatus ecuStatus{EcuStatus::NoMessage};

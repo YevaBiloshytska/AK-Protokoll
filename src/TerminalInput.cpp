@@ -11,7 +11,7 @@ struct TerminalInput::TermiosStorage
 };
 
 TerminalInput::TerminalInput()
-    : storage_(new TermiosStorage)
+    : storage_(std::make_unique<TermiosStorage>())
 {
     if (!isatty(STDIN_FILENO))
     {
@@ -49,8 +49,6 @@ TerminalInput::~TerminalInput()
         );
         fcntl(STDIN_FILENO, F_SETFL, oldFlags_);
     }
-
-    delete storage_;
 }
 
 bool TerminalInput::hasKey() const

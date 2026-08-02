@@ -1,5 +1,7 @@
 #pragma once
 
+#include <memory>
+
 class TerminalInput
 {
 public:
@@ -17,5 +19,5 @@ private:
     int oldFlags_{0};
 
     struct TermiosStorage;
-    TermiosStorage* storage_{nullptr};
+    std::unique_ptr<TermiosStorage> storage_;
 };

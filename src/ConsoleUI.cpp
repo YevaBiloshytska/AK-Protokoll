@@ -6,6 +6,60 @@
 #include <sstream>
 #include <string>
 
+namespace Color
+{
+    const char* const Reset        = "\033[0m";
+    const char* const BrightGreen  = "\033[1;32m";
+    const char* const BrightYellow = "\033[1;33m";
+    [[maybe_unused]] const char* const BrightRed    = "\033[1;31m";
+}
+
+std::string ConsoleUI::centeredText(
+    const std::string& text,
+    std::size_t width
+)
+{
+    if (text.size() >= width)
+    {
+        return text;
+    }
+
+    const std::size_t leftPadding =
+        (width - text.size()) / 2U;
+
+    return std::string(leftPadding, ' ') + text;
+}
+
+void ConsoleUI::drawFaultMenu(
+    std::ostream& output,
+    unsigned int animationFrame
+) const
+{
+    const bool brightPhase = ((animationFrame / 5U) % 2U == 0U);
+
+    output
+        << "\n----------------------------- FAULT MENU "
+        << "----------------------------------------------------------\n"
+        << Color::BrightYellow << "[1]" << Color::Reset << " Wire break       "
+        << Color::BrightYellow << "[2]" << Color::Reset << " Short circuit       "
+        << Color::BrightYellow << "[3]" << Color::Reset << " Undervoltage\n"
+        << Color::BrightYellow << "[4]" << Color::Reset << " Overtemperature  "
+        << Color::BrightYellow << "[5]" << Color::Reset << " Large air gap       "
+        << Color::BrightYellow << "[6]" << Color::Reset << " Weak signal\n"
+        << Color::BrightYellow << "[7]" << Color::Reset << " Drop next frame  "
+        << Color::BrightYellow << "[8]" << Color::Reset << " Corrupt next frame  "
+        << Color::BrightYellow << "[0]" << Color::Reset << " Restore normal\n";
+
+    if (brightPhase)
+    {
+        output << "\033[1;31m[F]\033[0m Close fault menu\n";
+    }
+    else
+    {
+        output << "\033[31m[F]\033[0m Close fault menu\n";
+    }
+}
+
 const char* ConsoleUI::motionModeText(MotionMode mode)
 {
     switch (mode)
@@ -211,12 +265,18 @@ std::string ConsoleUI::buildScreen(
     const char wheelCharacter =
         wheelSymbol(wheelRotation);
 
+    const std::string border(roadWidth, '=');
+
     output
-        << "============================================================"
-        << "============================================================\n"
-        << "                    AK Protocol Wheel Sensor Simulator\n"
-        << "============================================================"
-        << "============================================================\n\n";
+        << border
+        << '\n'
+        << centeredText(
+            "AK Protocol Wheel Sensor Simulator",
+            roadWidth
+        )
+        << '\n'
+        << border
+        << "\n\n";
 
     output
         << movingRoadLine(
@@ -282,13 +342,13 @@ std::string ConsoleUI::buildScreen(
         << "\n\n";
 
     output
-        << "[A] Accelerate  "
-        << "[B] Brake  "
-        << "[S] Stop  "
-        << "[C] Cruise  "
-        << "[P] Pause  "
-        << "[F] Faults  "
-        << "[Q] Quit\n\n";
+        << Color::BrightGreen << "[A]" << Color::Reset << " Accelerate  "
+        << Color::BrightGreen << "[B]" << Color::Reset << " Brake  "
+        << Color::BrightGreen << "[S]" << Color::Reset << " Stop  "
+        << Color::BrightGreen << "[C]" << Color::Reset << " Cruise  "
+        << Color::BrightGreen << "[P]" << Color::Reset << " Pause  "
+        << Color::BrightGreen << "[F]" << Color::Reset << " Faults  "
+        << Color::BrightGreen << "[Q]" << Color::Reset << " Quit\n";
 
     output
         << "----------------------------- SENSOR "
@@ -315,7 +375,7 @@ std::string ConsoleUI::buildScreen(
         << "\n\n";
 
     output
-        << "------------------------ EDUCATIONAL FRAME "
+        << "------------------------ SIMULATED SENSOR FRAME "
         << "-------------------------------------------------------\n";
 
     output
@@ -356,8 +416,20 @@ std::string ConsoleUI::buildScreen(
     output
         << "Decoded RPM: "
         << ecu.decodedWheelRpm
-        << "   Frame valid: "
-        << (ecu.frameValid ? "YES" : "NO")
+        << "   Frame received: "
+        << (ecu.frameReceived ? "YES" : "NO")
+        << "   Frame valid: ";
+
+    if (!ecu.frameReceived)
+    {
+        output << "N/A";
+    }
+    else
+    {
+        output << (ecu.frameValid ? "YES" : "NO");
+    }
+
+    output
         << "   ECU status: "
         << ecuStatusText(ecu.ecuStatus)
         << "\n";
@@ -369,19 +441,8 @@ std::string ConsoleUI::buildScreen(
 
     if (faultMenuOpen)
     {
-        output
-            << "\n----------------------------- FAULT MENU "
-            << "----------------------------------------------------------\n"
-            << "[1] Wire break       "
-            << "[2] Short circuit       "
-            << "[3] Undervoltage\n"
-            << "[4] Overtemperature  "
-            << "[5] Large air gap       "
-            << "[6] Weak signal\n"
-            << "[7] Drop next frame  "
-            << "[8] Corrupt next frame  "
-            << "[0] Restore normal\n"
-            << "[F] Close menu\n";
+        static unsigned int animationFrame = 0U;
+        drawFaultMenu(output, animationFrame++);
     }
 
     output

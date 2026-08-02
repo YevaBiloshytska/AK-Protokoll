@@ -16,21 +16,13 @@ SensorOutput WheelSensorSimulator::update(
         (rotation.wheelRpm / 60.0) *
         static_cast<double>(config_.magneticPolePairs);
 
-    if (conditions.wireBroken)
+    if (conditions.wireBroken || conditions.shortCircuit)
     {
         output.signalPresent = false;
         output.signalValid = false;
-        output.status = SensorStatus::WireBroken;
-        output.measuredWheelRpm = 0.0;
-        output.signalFrequencyHz = 0.0;
-        return output;
-    }
-
-    if (conditions.shortCircuit)
-    {
-        output.signalPresent = false;
-        output.signalValid = false;
-        output.status = SensorStatus::ShortCircuit;
+        output.status = conditions.wireBroken
+            ? SensorStatus::WireBroken
+            : SensorStatus::ShortCircuit;
         output.measuredWheelRpm = 0.0;
         output.signalFrequencyHz = 0.0;
         return output;
