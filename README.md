@@ -1,4 +1,4 @@
-# AK Protocol Wheel Sensor Simulator
+# Interactive Wheel-Speed Sensor Simulator
 
 Console-based simulator of an automotive wheel speed sensor and a virtual ECU.
 
